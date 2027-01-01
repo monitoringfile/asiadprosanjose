@@ -3,47 +3,981 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Adventist Professional - San Jose SDA Church</title>
+  <title>Adventist Professional | ASI — San Jose SDA Church</title>
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="your-logo.png">
-  <!-- Optional: For Apple devices (iPhone/iPad home screen) -->
   <link rel="apple-touch-icon" href="your-logo.png">
 
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+  <!-- SheetJS for Excel (.xlsx) Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+
   <style>
-    .logo-container {
+    /* Design Tokens */
+    :root {
+      --navy: #002D72;
+      --navy-dark: #0A2540;
+      --gold: #FDB813;
+      --gold-hover: #e5a50d;
+      --bg-light: #f4f6f9;
+      --surface: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --shadow-sm: 0 2px 8px rgba(10, 37, 64, 0.06);
+      --shadow-md: 0 10px 30px rgba(10, 37, 64, 0.12);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { background-color: var(--bg-light); color: var(--text-main); line-height: 1.6; }
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .hidden { display: none !important; }
+
+    /* Header & Navbar */
+    .site-header {
+      background-color: rgba(0, 45, 114, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 3px solid var(--gold);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+    }
+    .header-container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 24px;
       display: flex;
-      justify-content: center;
+      justify-content: space-between;
       align-items: center;
-      padding: 20px;
+    }
+    .brand { display: flex; align-items: center; text-decoration: none; gap: 12px; }
+    .header-logo-wrapper {
+      width: 52px; height: 52px; border-radius: 50%; overflow: hidden;
+      border: 2px solid var(--gold); background-color: #ffffff; flex-shrink: 0;
+    }
+    .header-logo-wrapper img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+    .brand-text { display: flex; flex-direction: column; }
+    .brand-title { color: #ffffff; font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+    .brand-subtitle { color: var(--gold); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.4px; }
+    .nav-links { list-style: none; display: flex; align-items: center; gap: 6px; }
+    .nav-links a {
+      color: rgba(255, 255, 255, 0.92); text-decoration: none; padding: 8px 14px;
+      border-radius: 6px; font-size: 0.92rem; font-weight: 500; transition: all 0.2s ease;
+    }
+    .nav-links a:hover, .nav-links a.active { color: var(--gold); background-color: rgba(255, 255, 255, 0.1); }
+    .btn-nav-auth {
+      background-color: var(--gold); color: var(--navy-dark); border: none; padding: 8px 16px;
+      border-radius: 6px; font-size: 0.9rem; font-weight: 700; cursor: pointer; margin-left: 8px; transition: background-color 0.2s ease;
+    }
+    .btn-nav-auth:hover { background-color: var(--gold-hover); }
+    .btn-logout { background-color: var(--danger); color: #ffffff; }
+    .btn-logout:hover { background-color: #b91c1c; }
+    .menu-toggle { display: none; background: none; border: none; color: var(--gold); font-size: 1.8rem; cursor: pointer; }
+
+    /* Admin Banner */
+    .admin-banner {
+      background-color: #FEF3C7; color: var(--navy-dark); text-align: center;
+      padding: 9px 16px; font-size: 0.88rem; border-bottom: 1px solid var(--gold);
     }
 
-    .logo-wrapper {
-      width: 250px;
-      height: 250px;
-      border-radius: 50%;
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
+      color: #ffffff;
+      padding: 76px 0;
       overflow: hidden;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    .hero-overlay {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 80% 30%, rgba(253, 184, 19, 0.18), transparent 55%);
+      pointer-events: none;
+    }
+    .hero-container {
+      position: relative; max-width: 1180px; margin: 0 auto; padding: 0 24px;
+      display: grid; grid-template-columns: 1.3fr 0.9fr; gap: 48px; align-items: center;
+    }
+    .hero-badge {
+      display: inline-block; background-color: rgba(253, 184, 19, 0.18); color: var(--gold);
+      border: 1px solid rgba(253, 184, 19, 0.4); padding: 6px 14px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 18px;
+    }
+    .hero-content h1 { font-size: 3rem; line-height: 1.15; margin-bottom: 16px; }
+    .hero-description { font-size: 1.08rem; color: rgba(255, 255, 255, 0.85); max-width: 560px; margin-bottom: 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 36px; }
+    .btn-gold {
+      background-color: var(--gold); color: var(--navy-dark); text-decoration: none;
+      padding: 12px 24px; border-radius: 8px; font-weight: 700; font-size: 0.95rem; transition: transform 0.2s, background-color 0.2s;
+    }
+    .btn-gold:hover { background-color: var(--gold-hover); transform: translateY(-2px); }
+    .btn-outline-light {
+      color: #ffffff; text-decoration: none; border: 1.5px solid rgba(255, 255, 255, 0.5);
+      padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+    }
+    .btn-outline-light:hover { border-color: var(--gold); color: var(--gold); }
+    .hero-stats { display: flex; gap: 32px; padding-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.16); }
+    .stat-item { display: flex; flex-direction: column; }
+    .stat-number { font-size: 1.8rem; font-weight: 700; color: var(--gold); line-height: 1.1; }
+    .stat-label { font-size: 0.82rem; color: rgba(255, 255, 255, 0.75); text-transform: uppercase; letter-spacing: 0.6px; }
+    .hero-visual { display: flex; justify-content: center; }
+    .hero-logo-ring { padding: 12px; border-radius: 50%; background: rgba(253, 184, 19, 0.15); border: 2px dashed rgba(253, 184, 19, 0.45); }
+    .hero-logo-wrapper {
+      width: 280px; height: 280px; border-radius: 50%; overflow: hidden;
+      border: 5px solid var(--gold); background: #ffffff; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .hero-logo-wrapper img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+
+    /* Content Sections */
+    .content-section { padding: 72px 0; scroll-margin-top: 76px; }
+    .section-alt { background-color: #ffffff; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .section-eyebrow { display: block; color: #b45309; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+    .section-heading.centered { text-align: center; max-width: 680px; margin: 0 auto 40px; }
+    .content-section h2 { color: var(--navy); font-size: 2rem; }
+    .section-subtitle { color: var(--text-muted); margin-top: 10px; font-size: 1rem; }
+    .section-bar { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 32px; }
+
+    /* About Pillars */
+    .pillars-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .pillar-card {
+      background: var(--surface); border: 1px solid var(--border); border-top: 4px solid var(--gold);
+      border-radius: 12px; padding: 28px 24px; box-shadow: var(--shadow-sm); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .pillar-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .pillar-icon {
+      width: 48px; height: 48px; border-radius: 10px; background-color: rgba(0, 45, 114, 0.08);
+      color: var(--navy); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; margin-bottom: 16px;
+    }
+    .pillar-card h3 { color: var(--navy); font-size: 1.2rem; margin-bottom: 8px; }
+    .pillar-card p { color: var(--text-muted); font-size: 0.95rem; }
+
+    /* Officers Cards */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+    .officer-card {
+      background: var(--bg-light); border: 1px solid var(--border); border-top: 4px solid var(--navy);
+      border-radius: 12px; padding: 28px 20px; text-align: center; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .officer-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+    .officer-photo {
+      width: 112px; height: 112px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); margin-bottom: 14px; background-color: #ffffff;
+    }
+    .officer-card h3 { color: var(--navy); font-size: 1.15rem; margin-bottom: 4px; }
+    .officer-role {
+      display: inline-block; background-color: rgba(253, 184, 19, 0.2); color: #92400e;
+      font-size: 0.8rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .officer-contact { font-size: 0.86rem; color: var(--text-muted); }
+    .card-actions { display: flex; justify-content: center; gap: 8px; margin-top: 14px; }
+
+    /* Announcements */
+    .announcements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    .announcement-card {
+      background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--gold);
+      border-radius: 10px; padding: 22px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .announcement-date { font-size: 0.78rem; font-weight: 700; color: #b45309; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .announcement-card h3 { color: var(--navy); font-size: 1.18rem; margin-bottom: 8px; }
+    .announcement-card p { color: var(--text-muted); font-size: 0.94rem; white-space: pre-line; }
+
+    /* Directory & Members Table */
+    .directory-controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    .search-input { padding: 9px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; min-width: 240px; outline: none; }
+    .search-input:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(0, 45, 114, 0.12); }
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; box-shadow: var(--shadow-sm); }
+    .table-responsive { overflow-x: auto; }
+    .members-table { width: 100%; border-collapse: collapse; }
+    .members-table th, .members-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .members-table th { background-color: var(--navy); color: #ffffff; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+    .members-table tbody tr:hover { background-color: #f8fafc; }
+    .member-cell { display: flex; align-items: center; gap: 12px; }
+    .member-thumb { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid var(--gold); flex-shrink: 0; }
+    .empty-state { text-align: center; color: var(--text-muted); padding: 32px 16px; }
+
+    /* Buttons */
+    .btn-primary { background-color: var(--navy); color: #ffffff; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 600; font-size: 0.92rem; cursor: pointer; transition: background-color 0.2s; }
+    .btn-primary:hover { background-color: var(--navy-dark); }
+    .btn-secondary { background-color: var(--gold); color: var(--navy-dark); border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: background-color 0.2s; }
+    .btn-secondary:hover { background-color: var(--gold-hover); }
+    .btn-block { width: 100%; padding: 12px; margin-top: 8px; }
+    .btn-edit { background-color: var(--gold); color: var(--navy-dark); border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
+    .btn-delete { background-color: var(--danger); color: #ffffff; border: none; padding: 6px 12px; border-radius: 5px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+
+    /* Footer */
+    .site-footer { background-color: var(--navy-dark); color: rgba(255, 255, 255, 0.85); border-top: 4px solid var(--gold); padding-top: 48px; }
+    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; padding-bottom: 36px; }
+    .footer-brand { display: flex; align-items: center; gap: 14px; }
+    .footer-logo { width: 60px; height: 60px; border-radius: 50%; overflow: hidden; border: 2px solid var(--gold); background: #ffffff; flex-shrink: 0; }
+    .footer-logo img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.06); }
+    .footer-brand h3 { color: #ffffff; font-size: 1.2rem; }
+    .footer-links h4, .footer-note h4 { color: var(--gold); font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .footer-links ul { list-style: none; }
+    .footer-links li { margin-bottom: 6px; }
+    .footer-links a { color: rgba(255, 255, 255, 0.8); text-decoration: none; font-size: 0.92rem; }
+    .footer-links a:hover { color: var(--gold); }
+    .footer-bottom { background-color: #06182c; text-align: center; padding: 16px 24px; font-size: 0.84rem; color: rgba(255, 255, 255, 0.65); }
+
+    /* Modals */
+    .modal {
+      position: fixed; inset: 0; background-color: rgba(10, 37, 64, 0.6); backdrop-filter: blur(4px);
+      display: flex; justify-content: center; align-items: center; z-index: 2000; padding: 16px;
+    }
+    .modal-content {
+      background-color: var(--surface); padding: 28px; border-radius: 12px; width: 100%; max-width: 480px;
+      position: relative; border-top: 5px solid var(--navy); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-sm { max-width: 380px; }
+    .modal-content h3 { color: var(--navy); font-size: 1.4rem; margin-bottom: 4px; }
+    .modal-subtitle { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 18px; }
+    .close-modal { position: absolute; top: 14px; right: 18px; font-size: 1.6rem; cursor: pointer; color: var(--text-muted); }
+    .form-group { margin-bottom: 14px; }
+    .form-group label { display: block; font-size: 0.88rem; font-weight: 600; margin-bottom: 5px; color: var(--navy); }
+    .form-group input, .form-group textarea { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.94rem; font-family: inherit; }
+    .photo-preview { margin-top: 10px; text-align: center; }
+    .photo-preview img { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); }
+    .error-msg { color: var(--danger); font-size: 0.86rem; margin-bottom: 6px; }
+    .status-msg { color: var(--navy); font-size: 0.86rem; font-weight: 600; margin-bottom: 6px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background-color: var(--navy-dark); color: #ffffff;
+      border-left: 4px solid var(--gold); padding: 12px 20px; border-radius: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); font-size: 0.92rem; font-weight: 500; z-index: 3000;
     }
 
-    .logo-wrapper img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transform: scale(1.06); /* Adjust if white edges show */
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero-container { grid-template-columns: 1fr; text-align: center; }
+      .hero-content h1 { font-size: 2.3rem; }
+      .hero-description { margin-left: auto; margin-right: auto; }
+      .hero-actions, .hero-stats { justify-content: center; }
+      .hero-logo-wrapper { width: 220px; height: 220px; }
+      .footer-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 768px) {
+      .menu-toggle { display: block; }
+      .navbar {
+        display: none; position: absolute; top: 100%; left: 0; width: 100%;
+        background-color: var(--navy); border-top: 1px solid rgba(255, 255, 255, 0.12);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+      }
+      .navbar.open { display: block; }
+      .nav-links { flex-direction: column; align-items: stretch; padding: 14px 20px; }
+      .nav-links a, .btn-nav-auth { display: block; width: 100%; text-align: left; margin-left: 0; }
+      .search-input { min-width: 100%; }
     }
   </style>
 </head>
 <body>
 
-  <div class="logo-container">
-    <div class="logo-wrapper">
-      <img 
-        src="your-logo.png" 
-        alt="Adventist Professional - San Jose SDA Church Logo"
-      >
+  <!-- Header & Navigation -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="#home" class="brand">
+        <div class="header-logo-wrapper">
+          <img src="your-logo.png" alt="San Jose SDA Church Logo">
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">Adventist Professional</span>
+          <span class="brand-subtitle">ASI • San Jose SDA Church</span>
+        </div>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">&#9776;</button>
+
+      <nav class="navbar" id="navbar">
+        <ul class="nav-links">
+          <li><a href="#home" class="active">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#officers">Officers</a></li>
+          <li><a href="#announcement">Announcements</a></li>
+          <li><a href="#member-list">Member List</a></li>
+          <li class="nav-auth-item">
+            <button id="openLoginBtn" class="btn-nav-auth">Admin Login</button>
+            <button id="logoutBtn" class="btn-nav-auth btn-logout hidden">Logout</button>
+          </li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Admin Status Banner -->
+  <div id="adminBanner" class="admin-banner hidden">
+    <span><strong>Admin Mode Active</strong> — You can manage Officers, Announcements, Member List, and upload photos.</span>
+  </div>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Home / Hero Section -->
+    <section id="home" class="hero-section">
+      <div class="hero-overlay"></div>
+      <div class="hero-container">
+        <div class="hero-content">
+          <span class="hero-badge">Adventist-laymen's Services &amp; Industries</span>
+          <h1>Sharing Christ in the Marketplace</h1>
+          <p class="hero-description">
+            Uniting Adventist professionals, entrepreneurs, and laypersons of San Jose SDA Church to serve God through excellence, fellowship, and mission.
+          </p>
+          <div class="hero-actions">
+            <a href="#member-list" class="btn-gold">View Member Directory</a>
+            <a href="#announcement" class="btn-outline-light">Latest Announcements</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-item">
+              <span class="stat-number" id="statOfficers">0</span>
+              <span class="stat-label">Officers</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statMembers">0</span>
+              <span class="stat-label">Members</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-number" id="statAnnouncements">0</span>
+              <span class="stat-label">Announcements</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-logo-ring">
+            <div class="hero-logo-wrapper">
+              <img src="your-logo.png" alt="Adventist Professional - San Jose SDA Church Logo">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="content-section">
+      <div class="container">
+        <div class="section-heading centered">
+          <span class="section-eyebrow">Who We Are</span>
+          <h2>About Adventist Professional</h2>
+          <p class="section-subtitle">
+            Empowering Seventh-day Adventist professionals at San Jose SDA Church to integrate faith, ethics, and service in their daily vocations.
+          </p>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-card">
+            <div class="pillar-icon">&#10013;</div>
+            <h3>Faith &amp; Integrity</h3>
+            <p>Upholding biblical principles and Christ-centered excellence across every workplace, business, and profession.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">&#129309;</div>
+            <h3>Fellowship &amp; Network</h3>
+            <p>Building supportive relationships among Adventist professionals through mentorship, collaboration, and regular gatherings.</p>
+          </div>
+          <div class="pillar-card">
+            <div class="pillar-icon">&#127757;</div>
+            <h3>Mission &amp; Outreach</h3>
+            <p>Mobilizing professional talents and resources to support church ministries and community service initiatives.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Officers Section -->
+    <section id="officers" class="content-section section-alt">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <span class="section-eyebrow">Leadership</span>
+            <h2>Executive Officers</h2>
+          </div>
+          <button id="addOfficerBtn" class="btn-primary admin-only hidden">+ Add Officer</button>
+        </div>
+
+        <div id="officersGrid" class="cards-grid">
+          <p class="empty-state">Loading officers...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Announcements Section -->
+    <section id="announcement" class="content-section">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <span class="section-eyebrow">Updates &amp; Events</span>
+            <h2>Announcements</h2>
+          </div>
+          <button id="addAnnouncementBtn" class="btn-primary admin-only hidden">+ Post Announcement</button>
+        </div>
+
+        <div id="announcementsList" class="announcements-grid">
+          <p class="empty-state">Loading announcements...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Member List Section -->
+    <section id="member-list" class="content-section section-alt">
+      <div class="container">
+        <div class="section-bar">
+          <div>
+            <span class="section-eyebrow">Directory</span>
+            <h2>Member List</h2>
+          </div>
+          <div class="directory-controls">
+            <input type="text" id="memberSearch" class="search-input" placeholder="Search name or profession...">
+            <button id="exportExcelBtn" class="btn-secondary">Export Excel</button>
+            <button id="addMemberBtn" class="btn-primary admin-only hidden">+ Add Member</button>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-responsive">
+            <table class="members-table">
+              <thead>
+                <tr>
+                  <th>Member</th>
+                  <th>Profession / Industry</th>
+                  <th>Contact</th>
+                  <th class="admin-only hidden">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="membersTableBody">
+                <tr><td colspan="4" class="empty-state">Loading members...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <img src="your-logo.png" alt="San Jose SDA Church Logo">
+        </div>
+        <div>
+          <h3>Adventist Professional</h3>
+          <p>ASI • San Jose Seventh-day Adventist Church</p>
+        </div>
+      </div>
+
+      <div class="footer-links">
+        <h4>Quick Links</h4>
+        <ul>
+          <li><a href="#home">Home</a></li>
+          <li><a href="#about">About</a></li>
+          <li><a href="#officers">Officers</a></li>
+          <li><a href="#announcement">Announcements</a></li>
+          <li><a href="#member-list">Member List</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-note">
+        <h4>Our Motto</h4>
+        <p>"Sharing Christ in the Marketplace."</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; <span id="currentYear"></span> Adventist Professional — San Jose SDA Church. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Admin Login Modal -->
+  <div id="loginModal" class="modal hidden">
+    <div class="modal-content modal-sm">
+      <span class="close-modal" data-close="loginModal">&times;</span>
+      <h3>Admin Portal Login</h3>
+      <p class="modal-subtitle">Sign in to manage directory records and announcements.</p>
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="adminEmail">Email Address</label>
+          <input type="email" id="adminEmail" required placeholder="admin@example.com">
+        </div>
+        <div class="form-group">
+          <label for="adminPassword">Password</label>
+          <input type="password" id="adminPassword" required placeholder="Enter password">
+        </div>
+        <p id="loginError" class="error-msg"></p>
+        <button type="submit" class="btn-primary btn-block">Sign In</button>
+      </form>
     </div>
   </div>
 
+  <!-- Add/Edit Officer or Member Modal -->
+  <div id="personModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-modal" data-close="personModal">&times;</span>
+      <h3 id="personModalTitle">Add Officer</h3>
+      <form id="personForm">
+        <input type="hidden" id="personType">
+        <input type="hidden" id="personId">
+        <input type="hidden" id="existingPhotoUrl">
+
+        <div class="form-group">
+          <label for="personName">Full Name</label>
+          <input type="text" id="personName" required placeholder="e.g. Juan Dela Cruz">
+        </div>
+
+        <div class="form-group">
+          <label id="personRoleLabel" for="personRole">Position</label>
+          <input type="text" id="personRole" required placeholder="e.g. President">
+        </div>
+
+        <div class="form-group">
+          <label for="personContact">Contact / Email (Optional)</label>
+          <input type="text" id="personContact" placeholder="e.g. 0917-000-0000">
+        </div>
+
+        <div class="form-group">
+          <label for="personPhoto">Upload Photo</label>
+          <input type="file" id="personPhoto" accept="image/*">
+          <div id="photoPreviewWrapper" class="photo-preview hidden">
+            <img id="photoPreview" src="" alt="Preview">
+          </div>
+        </div>
+
+        <p id="formStatus" class="status-msg"></p>
+        <button type="submit" id="savePersonBtn" class="btn-primary btn-block">Save Record</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Announcement Modal -->
+  <div id="announcementModal" class="modal hidden">
+    <div class="modal-content">
+      <span class="close-modal" data-close="announcementModal">&times;</span>
+      <h3 id="announcementModalTitle">Post Announcement</h3>
+      <form id="announcementForm">
+        <input type="hidden" id="announcementId">
+
+        <div class="form-group">
+          <label for="announcementTitle">Title</label>
+          <input type="text" id="announcementTitle" required placeholder="e.g. Monthly Fellowship Meeting">
+        </div>
+
+        <div class="form-group">
+          <label for="announcementDate">Date</label>
+          <input type="date" id="announcementDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="announcementBody">Details</label>
+          <textarea id="announcementBody" rows="4" required placeholder="Write announcement details here..."></textarea>
+        </div>
+
+        <button type="submit" id="saveAnnouncementBtn" class="btn-primary btn-block">Publish Announcement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Firebase & App Logic -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAnalytics } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-analytics.js";
+    import {
+      getDatabase, ref as dbRef, onValue, push, set, update, remove
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import {
+      getStorage, ref as storageRef, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+    import {
+      getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDyKM7mUB9v-3QelKVoJkNfpoVgPK_LCOw",
+      authDomain: "adproasisanjose.firebaseapp.com",
+      databaseURL: "https://adproasisanjose-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "adproasisanjose",
+      storageBucket: "adproasisanjose.firebasestorage.app",
+      messagingSenderId: "393803841886",
+      appId: "1:393803841886:web:bcb8946567dfd25a970fcf",
+      measurementId: "G-2715HLTC38"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    getAnalytics(app);
+    const db = getDatabase(app);
+    const storage = getStorage(app);
+    const auth = getAuth(app);
+
+    let isAdmin = false;
+    let cachedMembers = [];
+    const defaultAvatar = "your-logo.png";
+
+    const menuToggle = document.getElementById("menuToggle");
+    const navbar = document.getElementById("navbar");
+    const navLinks = document.querySelectorAll(".nav-links a");
+    document.getElementById("currentYear").textContent = new Date().getFullYear();
+
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const adminBanner = document.getElementById("adminBanner");
+    const toastEl = document.getElementById("toast");
+
+    const statOfficers = document.getElementById("statOfficers");
+    const statMembers = document.getElementById("statMembers");
+    const statAnnouncements = document.getElementById("statAnnouncements");
+
+    const loginModal = document.getElementById("loginModal");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+
+    const personModal = document.getElementById("personModal");
+    const personForm = document.getElementById("personForm");
+    const personModalTitle = document.getElementById("personModalTitle");
+    const personTypeInput = document.getElementById("personType");
+    const personIdInput = document.getElementById("personId");
+    const existingPhotoUrlInput = document.getElementById("existingPhotoUrl");
+    const personNameInput = document.getElementById("personName");
+    const personRoleInput = document.getElementById("personRole");
+    const personRoleLabel = document.getElementById("personRoleLabel");
+    const personContactInput = document.getElementById("personContact");
+    const personPhotoInput = document.getElementById("personPhoto");
+    const photoPreviewWrapper = document.getElementById("photoPreviewWrapper");
+    const photoPreview = document.getElementById("photoPreview");
+    const formStatus = document.getElementById("formStatus");
+    const savePersonBtn = document.getElementById("savePersonBtn");
+
+    const announcementModal = document.getElementById("announcementModal");
+    const announcementForm = document.getElementById("announcementForm");
+    const announcementModalTitle = document.getElementById("announcementModalTitle");
+    const announcementIdInput = document.getElementById("announcementId");
+    const announcementTitleInput = document.getElementById("announcementTitle");
+    const announcementDateInput = document.getElementById("announcementDate");
+    const announcementBodyInput = document.getElementById("announcementBody");
+
+    const addOfficerBtn = document.getElementById("addOfficerBtn");
+    const addMemberBtn = document.getElementById("addMemberBtn");
+    const addAnnouncementBtn = document.getElementById("addAnnouncementBtn");
+    const exportExcelBtn = document.getElementById("exportExcelBtn");
+    const memberSearch = document.getElementById("memberSearch");
+
+    const officersGrid = document.getElementById("officersGrid");
+    const announcementsList = document.getElementById("announcementsList");
+    const membersTableBody = document.getElementById("membersTableBody");
+
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.add("hidden"), 3000);
+    }
+
+    menuToggle.addEventListener("click", () => navbar.classList.toggle("open"));
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+        navbar.classList.remove("open");
+      });
+    });
+
+    openLoginBtn.addEventListener("click", () => {
+      loginError.textContent = "";
+      loginModal.classList.remove("hidden");
+    });
+
+    document.querySelectorAll(".close-modal").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.getElementById(btn.dataset.close).classList.add("hidden");
+      });
+    });
+
+    window.addEventListener("click", (e) => {
+      if (e.target.classList.contains("modal")) e.target.classList.add("hidden");
+    });
+
+    personPhotoInput.addEventListener("change", () => {
+      const file = personPhotoInput.files[0];
+      if (file) {
+        photoPreview.src = URL.createObjectURL(file);
+        photoPreviewWrapper.classList.remove("hidden");
+      }
+    });
+
+    memberSearch.addEventListener("input", () => renderMembersTable());
+
+    exportExcelBtn.addEventListener("click", () => {
+      if (!cachedMembers.length) {
+        showToast("No members to export");
+        return;
+      }
+      const rows = cachedMembers.map(([, item], idx) => ({
+        "#": idx + 1,
+        "Full Name": item.name || "",
+        "Profession / Industry": item.role || "",
+        "Contact": item.contact || ""
+      }));
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Member List");
+      XLSX.writeFile(wb, "ADPRO_SanJose_Members.xlsx");
+      showToast("Excel file downloaded");
+    });
+
+    onAuthStateChanged(auth, (user) => {
+      isAdmin = !!user;
+      openLoginBtn.classList.toggle("hidden", isAdmin);
+      logoutBtn.classList.toggle("hidden", !isAdmin);
+      adminBanner.classList.toggle("hidden", !isAdmin);
+      document.querySelectorAll(".admin-only").forEach((el) => el.classList.toggle("hidden", !isAdmin));
+      loadOfficers();
+      loadAnnouncements();
+      loadMembers();
+    });
+
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.textContent = "";
+      try {
+        await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("adminEmail").value.trim(),
+          document.getElementById("adminPassword").value
+        );
+        loginForm.reset();
+        loginModal.classList.add("hidden");
+        showToast("Signed in as Admin");
+      } catch {
+        loginError.textContent = "Invalid email or password.";
+      }
+    });
+
+    logoutBtn.addEventListener("click", async () => {
+      await signOut(auth);
+      showToast("Signed out");
+    });
+
+    addOfficerBtn.addEventListener("click", () => openPersonModal("officers"));
+    addMemberBtn.addEventListener("click", () => openPersonModal("members"));
+    addAnnouncementBtn.addEventListener("click", () => openAnnouncementModal());
+
+    function openPersonModal(type, id = "", data = null) {
+      personForm.reset();
+      formStatus.textContent = "";
+      personTypeInput.value = type;
+      personIdInput.value = id;
+
+      const isOfficer = type === "officers";
+      personModalTitle.textContent = data ? `Edit ${isOfficer ? "Officer" : "Member"}` : `Add ${isOfficer ? "Officer" : "Member"}`;
+      personRoleLabel.textContent = isOfficer ? "Position" : "Profession / Industry";
+      personRoleInput.placeholder = isOfficer ? "e.g. President" : "e.g. Nurse / Engineer";
+
+      if (data) {
+        personNameInput.value = data.name || "";
+        personRoleInput.value = data.role || "";
+        personContactInput.value = data.contact || "";
+        existingPhotoUrlInput.value = data.photoUrl || "";
+        if (data.photoUrl) {
+          photoPreview.src = data.photoUrl;
+          photoPreviewWrapper.classList.remove("hidden");
+        } else {
+          photoPreviewWrapper.classList.add("hidden");
+        }
+      } else {
+        existingPhotoUrlInput.value = "";
+        photoPreviewWrapper.classList.add("hidden");
+      }
+      personModal.classList.remove("hidden");
+    }
+
+    function openAnnouncementModal(id = "", data = null) {
+      announcementForm.reset();
+      announcementIdInput.value = id;
+      announcementModalTitle.textContent = data ? "Edit Announcement" : "Post Announcement";
+      if (data) {
+        announcementTitleInput.value = data.title || "";
+        announcementDateInput.value = data.date || "";
+        announcementBodyInput.value = data.body || "";
+      } else {
+        announcementDateInput.value = new Date().toISOString().split("T")[0];
+      }
+      announcementModal.classList.remove("hidden");
+    }
+
+    personForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const type = personTypeInput.value;
+      const id = personIdInput.value;
+      const file = personPhotoInput.files[0];
+
+      savePersonBtn.disabled = true;
+      formStatus.textContent = "Saving...";
+      try {
+        let photoUrl = existingPhotoUrlInput.value || "";
+        if (file) {
+          formStatus.textContent = "Uploading photo...";
+          const imgRef = storageRef(storage, `${type}/${Date.now()}_${file.name}`);
+          await uploadBytes(imgRef, file);
+          photoUrl = await getDownloadURL(imgRef);
+        }
+        const record = {
+          name: personNameInput.value.trim(),
+          role: personRoleInput.value.trim(),
+          contact: personContactInput.value.trim(),
+          photoUrl
+        };
+        if (id) {
+          await update(dbRef(db, `${type}/${id}`), record);
+          showToast("Record updated successfully");
+        } else {
+          await set(push(dbRef(db, type)), record);
+          showToast("Record added successfully");
+        }
+        personModal.classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        formStatus.textContent = "Error saving data. Check Firebase rules.";
+      } finally {
+        savePersonBtn.disabled = false;
+      }
+    });
+
+    announcementForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = announcementIdInput.value;
+      const record = {
+        title: announcementTitleInput.value.trim(),
+        date: announcementDateInput.value,
+        body: announcementBodyInput.value.trim()
+      };
+      try {
+        if (id) {
+          await update(dbRef(db, `announcements/${id}`), record);
+          showToast("Announcement updated");
+        } else {
+          await set(push(dbRef(db, "announcements")), record);
+          showToast("Announcement published");
+        }
+        announcementModal.classList.add("hidden");
+      } catch (err) {
+        console.error(err);
+        showToast("Error publishing announcement");
+      }
+    });
+
+    async function deleteRecord(path, label) {
+      if (!isAdmin) return;
+      if (confirm(`Delete "${label}"?`)) {
+        await remove(dbRef(db, path));
+        showToast("Record removed");
+      }
+    }
+
+    function loadOfficers() {
+      onValue(dbRef(db, "officers"), (snapshot) => {
+        officersGrid.innerHTML = "";
+        const data = snapshot.val();
+        const entries = data ? Object.entries(data) : [];
+        statOfficers.textContent = entries.length;
+        if (!entries.length) {
+          officersGrid.innerHTML = `<p class="empty-state">No officers added yet.</p>`;
+          return;
+        }
+        entries.forEach(([id, item]) => {
+          const card = document.createElement("div");
+          card.className = "officer-card";
+          card.innerHTML = `
+            <img src="${item.photoUrl || defaultAvatar}" alt="${item.name}" class="officer-photo">
+            <h3>${item.name}</h3>
+            <div class="officer-role">${item.role || ""}</div>
+            <div class="officer-contact">${item.contact || ""}</div>
+            ${isAdmin ? `<div class="card-actions"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div>` : ""}
+          `;
+          if (isAdmin) {
+            card.querySelector(".btn-edit").addEventListener("click", () => openPersonModal("officers", id, item));
+            card.querySelector(".btn-delete").addEventListener("click", () => deleteRecord(`officers/${id}`, item.name));
+          }
+          officersGrid.appendChild(card);
+        });
+      });
+    }
+
+    function loadAnnouncements() {
+      onValue(dbRef(db, "announcements"), (snapshot) => {
+        announcementsList.innerHTML = "";
+        const data = snapshot.val();
+        const entries = data ? Object.entries(data).sort((a, b) => (b[1].date || "").localeCompare(a[1].date || "")) : [];
+        statAnnouncements.textContent = entries.length;
+        if (!entries.length) {
+          announcementsList.innerHTML = `<p class="empty-state">No announcements posted yet.</p>`;
+          return;
+        }
+        entries.forEach(([id, item]) => {
+          const card = document.createElement("article");
+          card.className = "announcement-card";
+          card.innerHTML = `
+            <div>
+              <div class="announcement-date">${item.date || ""}</div>
+              <h3>${item.title}</h3>
+              <p>${item.body}</p>
+            </div>
+            ${isAdmin ? `<div class="card-actions" style="justify-content:flex-start;"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div>` : ""}
+          `;
+          if (isAdmin) {
+            card.querySelector(".btn-edit").addEventListener("click", () => openAnnouncementModal(id, item));
+            card.querySelector(".btn-delete").addEventListener("click", () => deleteRecord(`announcements/${id}`, item.title));
+          }
+          announcementsList.appendChild(card);
+        });
+      });
+    }
+
+    function loadMembers() {
+      onValue(dbRef(db, "members"), (snapshot) => {
+        const data = snapshot.val();
+        cachedMembers = data ? Object.entries(data) : [];
+        statMembers.textContent = cachedMembers.length;
+        renderMembersTable();
+      });
+    }
+
+    function renderMembersTable() {
+      membersTableBody.innerHTML = "";
+      const query = memberSearch.value.trim().toLowerCase();
+      const filtered = cachedMembers.filter(([, item]) =>
+        (item.name || "").toLowerCase().includes(query) || (item.role || "").toLowerCase().includes(query)
+      );
+      if (!filtered.length) {
+        membersTableBody.innerHTML = `<tr><td colspan="${isAdmin ? 4 : 3}" class="empty-state">No members found.</td></tr>`;
+        return;
+      }
+      filtered.forEach(([id, item]) => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>
+            <div class="member-cell">
+              <img src="${item.photoUrl || defaultAvatar}" alt="${item.name}" class="member-thumb">
+              <strong>${item.name}</strong>
+            </div>
+          </td>
+          <td>${item.role || ""}</td>
+          <td>${item.contact || ""}</td>
+          ${isAdmin ? `<td><button class="btn-edit">Edit</button> <button class="btn-delete">Delete</button></td>` : ""}
+        `;
+        if (isAdmin) {
+          row.querySelector(".btn-edit").addEventListener("click", () => openPersonModal("members", id, item));
+          row.querySelector(".btn-delete").addEventListener("click", () => deleteRecord(`members/${id}`, item.name));
+        }
+        membersTableBody.appendChild(row);
+      });
+    }
+  </script>
 </body>
 </html>
