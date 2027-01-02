@@ -80,13 +80,6 @@
       cursor: pointer;
     }
     .nav-links a:hover, .nav-links a.active { color: #FDE68A; background-color: rgba(255, 255, 255, 0.12); }
-    .btn-nav-auth {
-      background-color: var(--accent); color: var(--denim-dark); border: none; padding: 7px 13px;
-      border-radius: 6px; font-size: 0.84rem; font-weight: 700; cursor: pointer; margin-left: 4px; white-space: nowrap;
-    }
-    .btn-nav-auth:hover { background-color: var(--accent-hover); color: #ffffff; }
-    .btn-logout { background-color: var(--danger); color: #ffffff; }
-    .btn-logout:hover { background-color: #991B1B; }
     .menu-toggle { display: none; background: none; border: none; color: #FDE68A; font-size: 1.8rem; cursor: pointer; }
 
     /* Admin Banner */
@@ -223,23 +216,70 @@
     .empty-state { text-align: center; color: var(--text-muted); padding: 32px 16px; }
     .card-actions { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 
-    /* Footer */
-    .site-footer { background-color: var(--denim-dark); color: rgba(255, 255, 255, 0.86); border-top: 4px solid var(--accent); padding-top: 48px; }
-    .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 32px; padding-bottom: 36px; }
-    .footer-brand { display: flex; align-items: center; gap: 14px; }
-    .footer-logo {
-      height: 60px; min-width: 60px; max-width: 165px; padding: 5px 10px;
-      border-radius: 12px; overflow: hidden; border: 2px solid var(--accent);
-      background: #ffffff; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    /* Footer (Minimal Copyright + Aligned Gear) */
+    .site-footer {
+      background-color: var(--denim-dark);
+      color: rgba(255, 255, 255, 0.86);
+      border-top: 4px solid var(--accent);
     }
-    .footer-logo img { width: auto; max-width: 100%; height: 100%; object-fit: contain; }
-    .footer-brand h3 { color: #ffffff; font-size: 1.2rem; }
-    .footer-links h4, .footer-note h4 { color: #FDE68A; font-size: 0.95rem; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .footer-links ul { list-style: none; }
-    .footer-links li { margin-bottom: 6px; }
-    .footer-links a, .footer-links button { color: rgba(255, 255, 255, 0.82); text-decoration: none; font-size: 0.92rem; background: none; border: none; cursor: pointer; padding: 0; }
-    .footer-links a:hover, .footer-links button:hover { color: #FDE68A; }
-    .footer-bottom { background-color: #10233D; text-align: center; padding: 16px 24px; font-size: 0.84rem; color: rgba(255, 255, 255, 0.68); }
+    .footer-bottom {
+      background-color: #10233D;
+      padding: 14px 24px;
+      font-size: 0.84rem;
+      color: rgba(255, 255, 255, 0.72);
+    }
+    .footer-bottom-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .footer-admin-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-gear-admin {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, transform 0.25s ease;
+    }
+    .btn-gear-admin:hover {
+      color: #FDE68A;
+      border-color: rgba(253, 230, 138, 0.55);
+      background-color: rgba(255, 255, 255, 0.08);
+      transform: rotate(35deg);
+    }
+    .btn-gear-logout {
+      background: transparent;
+      color: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-gear-logout:hover {
+      background-color: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
 
     /* Pop-up Modals */
     .modal {
@@ -309,7 +349,6 @@
       .vm-cards { text-align: left; }
       .hero-actions, .hero-stats { justify-content: center; }
       .hero-logo-frame { max-width: 340px; }
-      .footer-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 900px) {
       .vm-cards { grid-template-columns: 1fr; }
@@ -321,8 +360,9 @@
       }
       .navbar.open { display: block; }
       .nav-links { flex-direction: column; align-items: stretch; padding: 14px 20px; gap: 8px; }
-      .nav-links a, .btn-nav-auth { display: block; width: 100%; text-align: left; margin-left: 0; }
+      .nav-links a { display: block; width: 100%; text-align: left; }
       .search-input { min-width: 100%; }
+      .footer-bottom-inner { justify-content: center; text-align: center; }
     }
   </style>
 </head>
@@ -351,10 +391,6 @@
           <li><a href="#announcement">Announcements</a></li>
           <li><a href="#officers" id="headerOfficersBtn">Officers</a></li>
           <li><a href="#members" id="headerMembersBtn">Members</a></li>
-          <li class="nav-auth-item">
-            <button id="openLoginBtn" class="btn-nav-auth">Admin Login</button>
-            <button id="logoutBtn" class="btn-nav-auth btn-logout hidden">Logout</button>
-          </li>
         </ul>
       </nav>
     </div>
@@ -488,36 +524,21 @@
 
   <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <div class="footer-logo">
-          <img class="site-logo-img" src="your-logo.png" alt="San Jose SDA Church Logo">
-        </div>
-        <div>
-          <h3>Adventist Professional</h3>
-          <p>ASI &bull; San Jose Seventh-day Adventist Church</p>
-        </div>
-      </div>
-
-      <div class="footer-links">
-        <h4>Quick Links</h4>
-        <ul>
-          <li><a href="#home">Home</a></li>
-          <li><a href="#about">About</a></li>
-          <li><a href="#activities">Activities</a></li>
-          <li><a href="#announcement">Announcements</a></li>
-          <li><button type="button" id="footerOfficersBtn">Officers</button></li>
-          <li><button type="button" id="footerMembersBtn">Members</button></li>
-        </ul>
-      </div>
-
-      <div class="footer-note">
-        <h4>Our Motto</h4>
-        <p>"Sharing Christ Through Service."</p>
-      </div>
-    </div>
     <div class="footer-bottom">
-      <p>&copy; <span id="currentYear"></span> Adventist Professional — San Jose SDA Church. All rights reserved.</p>
+      <div class="footer-bottom-inner">
+        <p>&copy; <span id="currentYear"></span> Adventist Professional — San Jose SDA Church. All rights reserved.</p>
+        <div class="footer-admin-controls">
+          <button type="button" id="openLoginBtn" class="btn-gear-admin" title="Admin Portal" aria-label="Admin Portal">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <button type="button" id="logoutBtn" class="btn-gear-logout hidden" title="Sign out of Admin">
+            &#9881; Logout
+          </button>
+        </div>
+      </div>
     </div>
   </footer>
 
@@ -979,8 +1000,6 @@
       e.preventDefault();
       openModularDirectory("members");
     });
-    document.getElementById("footerOfficersBtn").addEventListener("click", () => openModularDirectory("officers"));
-    document.getElementById("footerMembersBtn").addEventListener("click", () => openModularDirectory("members"));
 
     modularSearch.addEventListener("input", renderModularDirectory);
     modularAddBtn.addEventListener("click", () => openPersonModal(activeModularType));
